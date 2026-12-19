@@ -1,0 +1,15 @@
+node_modules/
+runtime/
+models/
+data/
+__pycache__/
+*.pyc
+*.log
+*.zip
+portable_config.json
+usage_ledger.json
+habits.json
+env_profile.json
+wake_words.txt
+.DS_Store
+Thumbs.db

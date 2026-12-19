@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>大肥鱼语音助手 · 设置中心</title>
+    <link rel="stylesheet" href="wizard.css" />
+  </head>
+  <body>
+    <div class="card">
+      <header>
+        <div class="logo">🐟</div>
+        <div>
+          <h1>大肥鱼桌面语音助手 · 设置中心</h1>
+          <p class="sub">填 1 个密钥即可全自动运行，想折腾再展开高级设置</p>
+        </div>
+        <button type="button" id="copyQqGroupBtn" class="btn-secondary btn-sm" style="margin-left: auto; white-space: nowrap" title="点击复制 QQ 交流群号">💬 QQ群 1137546907</button>
+      </header>
+
+      <nav class="tabs" id="tabNav">
+        <button type="button" class="tab active" data-tab="api">🔑 连接与密钥</button>
+        <button type="button" class="tab" data-tab="prefs">💻 常用软件与偏好</button>
+        <button type="button" class="tab" data-tab="habits">🧠 习惯记忆本</button>
+      </nav>
+
+      <!-- Tab 1：连接与密钥（极简 3 步 + 高级折叠） -->
+      <div class="tab-pane" id="pane-api">
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">⚡ 选择 AI 服务并粘贴密钥</span>
+            <a href="#" id="getVisionKeyLink" class="link">去获取密钥 ↗</a>
+          </div>
+
+          <div class="presets" id="visionPresets">
+            <button type="button" class="preset active" data-preset="bailian">
+              <span class="tag">推荐</span>
+              <strong>阿里云百炼</strong>
+              <small>国内免代理 · 点图准 · 1 个密钥全搞定</small>
+            </button>
+            <button type="button" class="preset" data-preset="deepseek">
+              <strong>DeepSeek</strong>
+              <small>超便宜免代理 · 看图定位略弱</small>
+            </button>
+            <button type="button" class="preset" data-preset="gemini">
+              <strong>Google Gemini</strong>
+              <small>视觉强 · 需代理</small>
+            </button>
+            <button type="button" class="preset" data-preset="custom">
+              <strong>自定义服务</strong>
+              <small>第三方中转 / 兼容站</small>
+            </button>
+          </div>
+
+          <!-- 自定义服务时，先填服务地址（符合直觉顺序） -->
+          <div class="field" id="visionBaseUrlBox" hidden>
+            <label class="sec-title" for="visionBaseUrl">① 服务地址</label>
+            <input id="visionBaseUrl" type="text" placeholder="如 https://api.example.com/v1" />
+          </div>
+
+          <div class="field">
+            <label class="sec-title" for="visionApiKey" id="visionKeyLabel">密钥（API Key）</label>
+            <div class="key-row">
+              <input id="visionApiKey" type="password" placeholder="粘贴 API Key…" autocomplete="off" />
+              <button type="button" id="toggleVisionEye" class="btn-ghost" title="显示/隐藏">👁</button>
+              <button type="button" id="testAllBtn" class="btn-secondary">一键测试</button>
+            </div>
+            <div id="visionTestResult" class="hint"></div>
+          </div>
+
+          <!-- 仅 Gemini / 自定义服务露出代理框 -->
+          <div class="field" id="visionProxyBox" hidden>
+            <label class="sec-title" for="proxy">网络代理（连海外服务时填，已开系统代理可留空）</label>
+            <input id="proxy" type="text" placeholder="如 http://127.0.0.1:7890" />
+          </div>
+
+          <!-- 一眼看懂的自动配齐状态条 -->
+          <div id="autoReadyBar" class="ready-bar">
+            <span id="autoReadyText">✅ 已自动配齐：看屏幕 qwen3.8-flash · 语音识别 qwen3-asr-flash · 记习惯 qwen3.7-plus</span>
+          </div>
+        </section>
+
+        <!-- 高级设置折叠区：换模型 / 获取全部模型 / 单独配语音 -->
+        <details class="panel fold-panel" id="visionAdvancedDetails">
+          <summary class="fold-summary">
+            <span>🔧 高级设置：更换模型 / 思考深度 / 单独配语音识别（一般不用改）</span>
+            <span id="visionModelBadge" class="model-badge">qwen3.8-flash</span>
+          </summary>
+
+          <div class="field">
+            <div class="panel-head" style="margin-bottom: 5px">
+              <label class="sec-title" for="visionModelSelect" style="margin-bottom: 0">看屏幕模型（可拉取当前账号可用模型）</label>
+              <button type="button" id="fetchVisionModelsBtn" class="btn-secondary btn-sm">🔄 获取可用模型</button>
+            </div>
+            <div class="model-row">
+              <select id="visionModelSelect"></select>
+              <input id="visionModelCustom" type="text" placeholder="手动输入模型名，如 qwen3-vl-plus" hidden />
+            </div>
+            <div id="visionModelFetchHint" class="hint"></div>
+          </div>
+
+          <div class="field" id="thinkingLevelBox">
+            <label class="sec-title" for="thinkingLevel">思考深度（越高越稳，但略慢、略多耗输出 token）</label>
+            <select id="thinkingLevel">
+              <option value="low">极速（低思考 · 最快最省）</option>
+              <option value="medium" selected>均衡（中思考 · 推荐默认）</option>
+              <option value="high">深度（高思考 · 复杂多步更稳）</option>
+            </select>
+            <div id="thinkingLevelHint" class="hint">当前百炼思考上限：极速 800 / 均衡 1500 / 深度 4000 tokens</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="field">
+            <div class="panel-head" style="margin-bottom: 6px">
+              <span class="sec-title" style="margin-bottom: 0">🎙️ 语音识别（把你说的话转成文字）</span>
+              <a href="#" id="getAsrKeyLink" class="link" hidden>去获取语音密钥 ↗</a>
+            </div>
+            <label class="check-row">
+              <input id="customAsrToggle" type="checkbox" />
+              <span>单独使用另一个平台的语音识别（不勾选则自动共用上方密钥）</span>
+            </label>
+
+            <div id="independentAsrBox" hidden>
+              <div class="field">
+                <label class="sec-title" for="asrModeSelect">选择语音识别平台</label>
+                <select id="asrModeSelect">
+                  <option value="bailian">阿里云百炼（国内免代理 · 方言/中英准）</option>
+                  <option value="deepseek">DeepSeek 语音识别（国内免代理 · 极便宜）</option>
+                  <option value="gemini">Google Gemini（需代理）</option>
+                  <option value="openai_whisper">自定义语音服务</option>
+                </select>
+              </div>
+
+              <div class="field" id="asrBaseUrlBox" hidden>
+                <label class="sec-title" for="asrBaseUrl">语音服务地址</label>
+                <input id="asrBaseUrl" type="text" placeholder="如 https://api.openai.com/v1" />
+              </div>
+
+              <div class="field">
+                <label class="sec-title" for="asrApiKey">语音识别密钥</label>
+                <div class="key-row">
+                  <input id="asrApiKey" type="password" placeholder="粘贴对应平台的密钥…" autocomplete="off" />
+                  <button type="button" id="toggleAsrEye" class="btn-ghost" title="显示/隐藏">👁</button>
+                </div>
+              </div>
+
+              <div class="field" id="asrProxyBox" hidden>
+                <label class="sec-title" for="asrProxy">语音网络代理（连海外服务时填，已开系统代理可留空）</label>
+                <input id="asrProxy" type="text" placeholder="如 http://127.0.0.1:7890" />
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Tab 2：常用软件与偏好 -->
+      <div class="tab-pane" id="pane-prefs" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">⚙️ 唤醒词与启动偏好</span>
+          </div>
+          <div class="field" style="margin-top: 0">
+            <label class="sec-title" for="wakeWords">唤醒词（逗号分隔，建议 3~4 字减少误唤醒）</label>
+            <input id="wakeWords" type="text" value="大肥鱼, 你好大肥鱼" placeholder="大肥鱼, 你好大肥鱼" />
+          </div>
+          <div class="checks">
+            <label class="check-row">
+              <input id="autoStandby" type="checkbox" checked />
+              <span>启动后自动进入「常驻语音唤醒待机」（本地 0 费用监听）</span>
+            </label>
+            <label class="check-row">
+              <input id="autoStart" type="checkbox" />
+              <span>开机自动启动大肥鱼桌面语音助手</span>
+            </label>
+          </div>
+          <p class="tip">
+            💡 <strong>蓝牙耳机提醒</strong>：普通蓝牙耳机开常驻待机会切到通话音质；若仅用蓝牙耳机，可取消勾选常驻待机，平时按 <code>Alt+Q</code> 或双击桌宠打字。
+          </p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">💻 我的常用软件（听写更准 + 秒开）</span>
+            <div class="row-inline">
+              <span id="appCount" class="count-pill">已选 0 / 20</span>
+              <button type="button" id="scanAppsBtn" class="btn-secondary btn-sm">🔍 扫描本机软件</button>
+            </div>
+          </div>
+          <p class="sub" style="margin-bottom: 8px">
+            勾选你最常用的 5~15 个软件（最多 20 个），未扫到的软件或网站可在下方手动添加。
+          </p>
+          <div id="appChips" class="chip-grid"></div>
+          <div class="key-row" style="margin-top: 8px">
+            <input id="customAppInput" type="text" placeholder="手动添加软件或网站名（如 B站、抖音、同花顺、Visual Studio Code）" />
+            <button type="button" id="addAppBtn" class="btn-secondary">添加</button>
+          </div>
+          <div id="appsHint" class="hint"></div>
+        </section>
+      </div>
+
+      <!-- Tab 3：习惯记忆本（小白零误解） -->
+      <div class="tab-pane" id="pane-habits" hidden>
+        <!-- 卡片 1：直接教 + 已记列表 -->
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">🧠 我的习惯本</span>
+            <span id="habitCount" class="count-pill">已记 0 / 10</span>
+          </div>
+          <p class="sub" style="margin-bottom: 8px">
+            写一句大白话（如「<strong>听歌就是打开 QQ 音乐然后放歌</strong>」或「<strong>微信里老王备注是王建国</strong>」），点【记住】立刻生效，不用开下面的自动总结。
+          </p>
+          <div class="key-row">
+            <input id="customHabitInput" type="text" placeholder="写一句大白话习惯，点击右侧【记住】…" />
+            <button type="button" id="parseHabitBtn" class="btn-primary btn-sm" style="white-space: nowrap">✨ 记住</button>
+          </div>
+          <div id="habitHint" class="hint"></div>
+
+          <div class="field">
+            <label class="sec-title">已记住的习惯（上限 10 条，随时可点 × 删除）</label>
+            <div id="habitList" class="habit-list"></div>
+          </div>
+        </section>
+
+        <!-- 卡片 2：自动总结习惯 -->
+        <section class="panel">
+          <div class="panel-head">
+            <span class="panel-title">🔄 用多了自动总结习惯（可选）</span>
+            <button type="button" id="extractHabitsBtn" class="btn-secondary btn-sm">✨ 马上总结一次</button>
+          </div>
+          <label class="check-row">
+            <input id="autoExtractHabits" type="checkbox" checked />
+            <span>开启自动总结（每用满 5 条有效指令自动总结重复习惯；<strong>直接用第 1 页密钥，不用另配</strong>）</span>
+          </label>
+          <div id="extractHint" class="hint"></div>
+        </section>
+
+        <!-- 卡片 3：高级换总结模型（默认折叠，统一走底部保存） -->
+        <details class="panel fold-panel" id="habitModelBox">
+          <summary class="fold-summary">
+            <span>🔧 高级：换总结模型（默认已配好，不用改）</span>
+            <span id="habitModelSummary" class="model-badge">自动 · qwen3.7-plus</span>
+          </summary>
+
+          <p class="sub" style="margin-top: 8px">
+            上面的【记住】和【自动总结】共用这里；默认自动复用第 1 页密钥，只有想换另一家平台时才需要改。改完点底部【保存并生效】。
+          </p>
+
+          <div class="field">
+            <label class="sec-title" for="habitPresetSelect">选择总结平台</label>
+            <select id="habitPresetSelect">
+              <option value="auto">默认自动（跟随第 1 页，百炼自动用 qwen3.7-plus）</option>
+              <option value="bailian">阿里云百炼（默认 qwen3.7-plus）</option>
+              <option value="deepseek">DeepSeek（国内免代理，默认 deepseek-flash）</option>
+              <option value="gemini">Google Gemini（需代理，默认 gemini-3-flash-preview）</option>
+              <option value="custom">自定义服务（第三方站）</option>
+            </select>
+          </div>
+
+          <div id="habitCustomFields" hidden>
+            <!-- 自定义服务顺序：① 服务地址 → ② 密钥 → ③ 代理 → ④ 获取/选择模型 -->
+            <div class="field" id="habitBaseUrlBox" hidden>
+              <label class="sec-title" for="habitBaseUrl">① 服务地址</label>
+              <input id="habitBaseUrl" type="text" placeholder="如 https://api.example.com/v1" />
+            </div>
+
+            <div class="field">
+              <label class="sec-title" for="habitApiKey" id="habitApiKeyLabel">密钥（API Key）</label>
+              <div class="key-row">
+                <input id="habitApiKey" type="password" placeholder="粘贴对应平台的密钥…" autocomplete="off" />
+                <button type="button" id="toggleHabitEye" class="btn-ghost" title="显示/隐藏">👁</button>
+              </div>
+            </div>
+
+            <div class="field" id="habitProxyBox" hidden>
+              <label class="sec-title" for="habitProxy">网络代理（连海外服务时填，已开系统代理可留空）</label>
+              <input id="habitProxy" type="text" placeholder="如 http://127.0.0.1:7890" />
+            </div>
+
+            <div class="field">
+              <div class="panel-head" style="margin-bottom: 5px">
+                <label class="sec-title" for="habitModelSelect" style="margin-bottom: 0">选择模型</label>
+                <button type="button" id="fetchHabitModelsBtn" class="btn-secondary btn-sm">🔄 获取可用模型</button>
+              </div>
+              <div class="model-row">
+                <select id="habitModelSelect"></select>
+                <input id="habitModelCustom" type="text" placeholder="手动输入模型名，如 deepseek-chat" hidden />
+              </div>
+            </div>
+          </div>
+
+          <div class="row-inline field" style="justify-content: flex-end">
+            <button type="button" id="testHabitModelBtn" class="btn-secondary btn-sm">测试连接</button>
+          </div>
+          <div id="habitModelHint" class="hint"></div>
+        </details>
+      </div>
+
+      <footer>
+        <div id="saveResult" class="hint" style="margin: 0 auto 0 0"></div>
+        <button type="button" id="cancelBtn" class="btn-ghost">关闭</button>
+        <button type="button" id="saveBtn" class="btn-primary">保存并生效 🐟</button>
+      </footer>
+    </div>
+    <script src="wizard.js"></script>
+  </body>
+</html>

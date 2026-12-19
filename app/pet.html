@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; media-src 'self' file: blob:; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'"
+    />
+    <title>大肥鱼桌宠</title>
+    <link rel="stylesheet" href="pet.css" />
+  </head>
+  <body>
+    <div id="wrap" data-state="idle">
+      <div id="bubble" class="hidden">
+        <span id="bubbleText"></span>
+      </div>
+      <div id="stage" title="左键聆听 · 双击文字输入 · 拖动移动 · 右键菜单">
+        <video
+          id="petVideo"
+          autoplay
+          loop
+          muted
+          playsinline
+          disablepictureinpicture
+        ></video>
+        <img id="petImg" hidden alt="桌宠" />
+        <div id="badge" title="当前状态">
+          <span id="badgeDot"></span>
+          <span id="badgeLabel">休眠</span>
+          <button type="button" id="kbBtn" title="文字输入指令 (Ctrl+Space)">⌨</button>
+        </div>
+      </div>
+      <form id="inputWrap" class="hidden" autocomplete="off">
+        <input
+          id="petInput"
+          type="text"
+          placeholder="输入指令，回车发送… (Esc 关闭)"
+          spellcheck="false"
+        />
+        <button type="submit" id="petSend" title="发送">↵</button>
+      </form>
+    </div>
+    <script src="pet.js"></script>
+  </body>
+</html>
